@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local data / SQLite
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+
+# Node / Frontend (Phase 4)
+node_modules/
+web/dist/
+
+# IDEs / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

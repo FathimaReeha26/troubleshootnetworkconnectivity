@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netdiag"
+version = "0.1.0"
+description = "Network connectivity diagnostic tool with CLI, web API, and live dashboard"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+api = [
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+netdiag = "netdiag.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["netdiag*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: tests that require live network access (skipped when offline)",
+]
