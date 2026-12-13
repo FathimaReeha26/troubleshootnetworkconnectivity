@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import platform
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -105,6 +106,13 @@ def is_vpn_interface_name(name: str) -> bool:
     return any(kw in lower for kw in VPN_INTERFACE_KEYWORDS)
 
 
+def is_android() -> bool:
+    """Return True when running inside Android / Termux."""
+    if os.environ.get("ANDROID_ROOT") or os.environ.get("TERMUX_VERSION"):
+        return True
+    return "android" in platform.platform().lower()
+
+
 def get_platform_adapter() -> PlatformAdapter:
     """Return the PlatformAdapter for the current operating system."""
     system = platform.system().lower()
@@ -116,6 +124,10 @@ def get_platform_adapter() -> PlatformAdapter:
         from netdiag.platform.macos import MacOSAdapter
 
         return MacOSAdapter()
+    if system == "linux" and is_android():
+        from netdiag.platform.android import AndroidAdapter
+
+        return AndroidAdapter()
     from netdiag.platform.linux import LinuxAdapter
 
     return LinuxAdapter()

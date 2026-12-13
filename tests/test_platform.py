@@ -1,6 +1,11 @@
 """Unit tests for OS-specific output parsers."""
 
+from unittest.mock import patch
+
+from netdiag.platform.android import AndroidAdapter, parse_android_ifconfig
+from netdiag.platform.base import get_platform_adapter
 from netdiag.platform.linux import parse_unix_ping, parse_unix_traceroute
+from netdiag.platform.net import CommandResult
 from netdiag.platform.windows import parse_windows_ping, parse_windows_traceroute
 
 
@@ -75,3 +80,46 @@ def test_parse_windows_and_unix_traceroute() -> None:
     assert unix_hops[0]["host"] == "192.168.1.1"
     assert unix_hops[1]["host"] == "*"
     assert unix_hops[2]["latency_ms"] == 13.0
+
+
+def test_parse_android_ifconfig() -> None:
+    sample = """
+lo        Link encap:Local Loopback
+          inet addr:127.0.0.1  Mask:255.0.0.0
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+
+wlan0     Link encap:UNSPEC
+          inet addr:192.168.1.55  Bcast:192.168.1.255  Mask:255.255.255.0
+          inet6 addr: fe80::1234/64 Scope: Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+"""
+    ifaces = parse_android_ifconfig(sample)
+    assert len(ifaces) == 2
+    assert ifaces[0].name == "lo"
+    assert ifaces[0].is_loopback is True
+    assert ifaces[1].name == "wlan0"
+    assert ifaces[1].is_up is True
+    assert ifaces[1].ipv4 == ["192.168.1.55"]
+    assert ifaces[1].ipv6 == ["fe80::1234"]
+
+
+def test_android_adapter_default_route_fallback_and_dispatch(monkeypatch) -> None:
+    monkeypatch.setenv("TERMUX_VERSION", "0.118.0")
+    with patch("netdiag.platform.base.platform.system", return_value="Linux"):
+        adapter = get_platform_adapter()
+        assert isinstance(adapter, AndroidAdapter)
+
+    with patch(
+        "netdiag.platform.linux.run_command",
+        return_value=CommandResult(returncode=0, stdout="", stderr=""),
+    ), patch(
+        "netdiag.platform.android.run_command",
+        return_value=CommandResult(
+            returncode=0,
+            stdout="1.1.1.1 via 10.0.0.1 dev rmnet_data0 src 10.0.0.2 uid 10123",
+            stderr="",
+        ),
+    ):
+        route = AndroidAdapter().get_default_route()
+        assert route.gateway == "10.0.0.1"
+        assert route.interface == "rmnet_data0"

@@ -156,7 +156,7 @@ body {
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 16px;
 }
 
@@ -280,4 +280,62 @@ body {
   padding: 10px 12px;
   border-radius: 8px;
   background: var(--surface-2);
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 12px;
+  }
+
+  .topbar {
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .brand {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .brand span {
+    font-size: 0.78rem;
+  }
+
+  .nav-tabs {
+    width: 100%;
+  }
+
+  .tab-btn {
+    flex: 1;
+    min-height: 40px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  .sse-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .btn,
+  .btn-secondary {
+    min-height: 40px;
+  }
+
+  .card {
+    padding: 12px;
+    overflow-x: auto;
+  }
+
+  .check-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .timeline-item {
+    flex-direction: column;
+    gap: 4px;
+  }
 }
