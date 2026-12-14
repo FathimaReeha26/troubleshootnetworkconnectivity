@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import DiagnosePage from "./pages/DiagnosePage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
+import { useTheme } from "./theme.js";
 
 export default function App() {
+  const { theme, toggleTheme } = useTheme();
   const [tab, setTab] = useState("diagnose");
   const [paused, setPaused] = useState(false);
   const [latestMetrics, setLatestMetrics] = useState({});
@@ -111,6 +113,15 @@ export default function App() {
           <span>{paused ? "Updates paused" : "Live SSE"}</span>
           <button className="btn-secondary" onClick={() => setPaused((p) => !p)}>
             {paused ? "Resume" : "Pause"}
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Current: ${theme} mode. Click to switch.`}
+          >
+            {theme === "dark" ? "🌙 Dark" : "☀️ Light"}
           </button>
         </div>
       </header>

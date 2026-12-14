@@ -104,18 +104,24 @@ export default function DashboardPage({ latestMetrics, latencySeries, lossSeries
           <div style={{ width: "100%", height: 280 }}>
             <ResponsiveContainer>
               <ComposedChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                <XAxis dataKey="time" stroke="#94a3b8" fontSize={12} />
-                <YAxis yAxisId="left" stroke="#3b82f6" fontSize={12} unit=" ms" />
-                <YAxis yAxisId="right" orientation="right" stroke="#ef4444" fontSize={12} domain={[0, 100]} unit="%" />
-                <Tooltip contentStyle={{ backgroundColor: "#111827", borderColor: "#334155" }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="time" stroke="var(--muted)" fontSize={12} />
+                <YAxis yAxisId="left" stroke="var(--accent)" fontSize={12} unit=" ms" />
+                <YAxis yAxisId="right" orientation="right" stroke="var(--fail)" fontSize={12} domain={[0, 100]} unit="%" />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border)",
+                    color: "var(--text)",
+                  }}
+                />
                 <Legend />
                 <Line
                   yAxisId="left"
                   type="monotone"
                   dataKey="latency_ms"
                   name="Latency (ms)"
-                  stroke="#3b82f6"
+                  stroke="var(--accent)"
                   strokeWidth={2}
                   dot={false}
                 />
@@ -123,7 +129,7 @@ export default function DashboardPage({ latestMetrics, latencySeries, lossSeries
                   yAxisId="right"
                   dataKey="loss_pct"
                   name="Packet Loss (%)"
-                  fill="rgba(239, 68, 68, 0.55)"
+                  fill="var(--chart-loss-fill)"
                   barSize={12}
                 />
               </ComposedChart>
